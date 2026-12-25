@@ -1,0 +1,58 @@
+name: Offline tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: ${{ matrix.os }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+        python: ['3.10', '3.13']
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install locked browser-tool dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install test Chromium and Linux prerequisites
+        if: runner.os == 'Linux'
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Install test Chromium
+        if: runner.os == 'Windows'
+        run: npx --no-install playwright install chromium
+      - name: Python unit tests (fixtures only)
+        run: python -m unittest discover -v
+      - name: Check Windows PowerShell collector syntax without using hardware
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $source = (python -c "from windows_wifi import _PS;print(_PS)") -join "`n"
+          if ($LASTEXITCODE -ne 0 -or -not $source) { throw 'Cannot load collector' }
+          $tokens = $null; $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseInput($source, [ref]$tokens, [ref]$errors)
+          if ($errors.Count -ne 0) { throw 'Invalid Windows PowerShell collector syntax' }
+      - name: Router adapter tests (synthetic forms only)
+        run: npm test
+      - name: Print usage without opening a router
+        run: |
+          python wifi-advisor.py --demo
+          python wifi-advisor.py --help
+          node wifi-router-auto.cjs --help
