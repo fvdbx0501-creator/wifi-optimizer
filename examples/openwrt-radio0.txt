@@ -1,0 +1,6 @@
+wireless.radio0=wifi-device
+wireless.radio0.type='mac80211'
+wireless.radio0.band='2g'
+wireless.radio0.channel='1'
+wireless.radio0.htmode='HE40'
+wireless.radio0.disabled='0'
