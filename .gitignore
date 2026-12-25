@@ -1,0 +1,47 @@
+# Local output and network diagnostics may contain private identifiers.
+*.log
+logs/
+local/
+private/
+*.local.json
+.env
+.env.*
+!.env.example
+*.pcap
+*.pcapng
+*.har
+*.trace
+trace.zip
+playwright-report/
+test-results/
+playwright/.auth/
+.auth/
+storageState*.json
+storage-state*.json
+user-data*/
+browser-profile*/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Build, caches, virtual environments, OS/editor files.
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+coverage/
+dist/
+build/
+*.egg-info/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local router snapshots / recovery notes (docs/routers.md).
+my-radio*.txt
+router-backup*/

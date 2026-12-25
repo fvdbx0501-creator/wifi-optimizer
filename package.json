@@ -1,0 +1,15 @@
+{
+  "name": "wifi-optimizer",
+  "version": "0.1.0-beta.1",
+  "private": true,
+  "description": "Guarded local Wi-Fi channel advisor and an optional Huawei adapter",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test_router_auto.cjs test_router_probe.cjs test_router_session.cjs test_router_keyring.cjs test_manual_login_redirect.cjs"
+  },
+  "dependencies": {
+    "playwright": "1.62.1"
+  }
+}
